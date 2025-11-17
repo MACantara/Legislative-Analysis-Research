@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Create{% endif %} Research Entry - Legislative Research{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('research.list_research') }}" 
+       class="inline-flex items-center text-blue-700 hover:text-blue-600 mb-4">
+        <i class="bi bi-arrow-left mr-2"></i> Back to List
+    </a>
+    <h1 class="text-3xl font-bold text-gray-800">
+        <i class="bi bi-{% if mode == 'edit' %}pencil{% else %}plus-circle{% endif %} mr-2"></i>
+        {% if mode == 'edit' %}Edit{% else %}Create New{% endif %} Research Entry
+    </h1>
+</div>
+
+<form id="researchForm" class="space-y-6">
+    <!-- Basic Information -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Basic Information</h2>
+        
+        <div class="space-y-4">
+            <div>
+                <label for="title" class="block text-sm font-medium text-gray-700 mb-2">
+                    Title <span class="text-red-500">*</span>
+                </label>
+                <input type="text" 
+                       id="title" 
+                       name="title" 
+                       required 
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="Enter research title">
+            </div>
+            
+            <div>
+                <label for="summary" class="block text-sm font-medium text-gray-700 mb-2">
+                    Summary
+                </label>
+                <textarea id="summary" 
+                          name="summary" 
+                          rows="3" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="Brief summary of the research"></textarea>
+            </div>
+            
+            <div>
+                <label for="risk_level" class="block text-sm font-medium text-gray-700 mb-2">
+                    Risk Level
+                </label>
+                <select id="risk_level" 
+                        name="risk_level" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="LOW">Low Risk</option>
+                    <option value="MEDIUM">Medium Risk</option>
+                    <option value="HIGH">High Risk</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Problem Statement with AI Assist -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-800">Problem Statement</h2>
+            <button type="button" 
+                    onclick="showAIAssist()" 
+                    class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-600 transition text-sm">
+                <i class="bi bi-stars mr-1"></i> AI Assist
+            </button>
+        </div>
+        
+        <textarea id="problem_statement" 
+                  name="problem_statement" 
+                  rows="5" 
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Describe the problem or issue this research addresses"></textarea>
+    </div>
+    
+    <!-- Research Details -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Research Details</h2>
+        
+        <div class="space-y-4">
+            <div>
+                <label for="objectives" class="block text-sm font-medium text-gray-700 mb-2">
+                    Objectives
+                </label>
+                <textarea id="objectives" 
+                          name="objectives" 
+                          rows="4" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="What are the objectives of this research?"></textarea>
+            </div>
+            
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label for="legal_basis" class="block text-sm font-medium text-gray-700">
+                        Legal Basis
+                    </label>
+                    <button type="button" 
+                            onclick="suggestLegalBasis()" 
+                            class="px-3 py-1 bg-green-700 text-white rounded hover:bg-green-600 transition text-xs">
+                        <i class="bi bi-lightbulb mr-1"></i> Suggest
+                    </button>
+                </div>
+                <textarea id="legal_basis" 
+                          name="legal_basis" 
+                          rows="4" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="Constitution, RAs, EOs, Local Government Code provisions, etc."></textarea>
+            </div>
+            
+            <div>
+                <label for="data_sources" class="block text-sm font-medium text-gray-700 mb-2">
+                    Data Sources
+                </label>
+                <textarea id="data_sources" 
+                          name="data_sources" 
+                          rows="3" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="List data sources used in this research"></textarea>
+            </div>
+            
+            <div>
+                <label for="impact_assessment" class="block text-sm font-medium text-gray-700 mb-2">
+                    Impact Assessment
+                </label>
+                <textarea id="impact_assessment" 
+                          name="impact_assessment" 
+                          rows="4" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="Expected impact and implications"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tags -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Tags</h2>
+        <div id="tagSelection" class="space-y-2">
+            <!-- Tags will be loaded here -->
+        </div>
+        <div class="mt-4">
+            <input type="text" 
+                   id="newTag" 
+                   placeholder="Add new tag" 
+                   class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <button type="button" 
+                    onclick="addNewTag()" 
+                    class="ml-2 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-600 transition">
+                <i class="bi bi-plus"></i> Add Tag
+            </button>
+        </div>
+    </div>
+    
+    <!-- Submit Buttons -->
+    <div class="flex gap-4">
+        <button type="submit" 
+                class="px-6 py-3 bg-blue-700 text-white font-semibold rounded-lg hover:bg-blue-600 transition">
+            <i class="bi bi-check-circle mr-2"></i>
+            {% if mode == 'edit' %}Update{% else %}Create{% endif %} Entry
+        </button>
+        <a href="{{ url_for('research.list_research') }}" 
+           class="px-6 py-3 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition">
+            <i class="bi bi-x-circle mr-2"></i> Cancel
+        </a>
+    </div>
+</form>
+
+<!-- AI Assist Modal -->
+<div id="aiModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style="display: none; z-index: 1000;">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold text-gray-800">
+                <i class="bi bi-stars text-green-700"></i> AI Problem Statement Assistant
+            </h3>
+            <button onclick="closeAIModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="bi bi-x-lg text-2xl"></i>
+            </button>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Topic</label>
+                <input type="text" 
+                       id="aiTopic" 
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                       placeholder="E.g., Youth unemployment in the municipality">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Context</label>
+                <textarea id="aiContext" 
+                          rows="3" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                          placeholder="Provide any relevant context or background information"></textarea>
+            </div>
+            
+            <button onclick="generateProblemStatement()" 
+                    class="w-full px-6 py-3 bg-green-700 text-white font-semibold rounded-lg hover:bg-green-600 transition">
+                <i class="bi bi-magic mr-2"></i> Generate Problem Statement
+            </button>
+            
+            <div id="aiResult" class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg" style="display: none;">
+                <h4 class="font-semibold text-gray-800 mb-2">Generated Problem Statement:</h4>
+                <p id="aiResultText" class="text-gray-700 whitespace-pre-wrap mb-4"></p>
+                <button onclick="useProblemStatement()" 
+                        class="px-4 py-2 bg-blue-700 text-white rounded hover:bg-blue-600 transition">
+                    <i class="bi bi-check2 mr-1"></i> Use This
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const mode = '{{ mode }}';
+const researchId = {% if mode == 'edit' %}{{ research_id }}{% else %}null{% endif %};
+let availableTags = [];
+let selectedTags = [];
+
+async function loadTags() {
+    try {
+        const response = await fetch('/api/tags');
+        const data = await response.json();
+        availableTags = data.data;
+        renderTags();
+    } catch (error) {
+        console.error('Error loading tags:', error);
+    }
+}
+
+function renderTags() {
+    const container = document.getElementById('tagSelection');
+    container.innerHTML = availableTags.map(tag => `
+        <label class="inline-flex items-center mr-4 mb-2">
+            <input type="checkbox" 
+                   value="${tag.name}" 
+                   ${selectedTags.includes(tag.name) ? 'checked' : ''}
+                   onchange="toggleTag('${tag.name}')"
+                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+            <span class="ml-2 text-gray-700">${tag.name}</span>
+        </label>
+    `).join('');
+}
+
+function toggleTag(tagName) {
+    if (selectedTags.includes(tagName)) {
+        selectedTags = selectedTags.filter(t => t !== tagName);
+    } else {
+        selectedTags.push(tagName);
+    }
+}
+
+async function addNewTag() {
+    const input = document.getElementById('newTag');
+    const tagName = input.value.trim().toLowerCase();
+    
+    if (!tagName) return;
+    
+    if (availableTags.some(t => t.name === tagName)) {
+        alert('Tag already exists');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/tags', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: tagName })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            availableTags.push(data.data);
+            selectedTags.push(tagName);
+            renderTags();
+            input.value = '';
+        }
+    } catch (error) {
+        console.error('Error adding tag:', error);
+    }
+}
+
+async function loadEntry() {
+    if (mode !== 'edit' || !researchId) return;
+    
+    try {
+        const response = await fetch(`/api/research-entries/${researchId}`);
+        const data = await response.json();
+        const entry = data.data;
+        
+        document.getElementById('title').value = entry.title || '';
+        document.getElementById('summary').value = entry.summary || '';
+        document.getElementById('problem_statement').value = entry.problem_statement || '';
+        document.getElementById('objectives').value = entry.objectives || '';
+        document.getElementById('legal_basis').value = entry.legal_basis || '';
+        document.getElementById('data_sources').value = entry.data_sources || '';
+        document.getElementById('impact_assessment').value = entry.impact_assessment || '';
+        document.getElementById('risk_level').value = entry.risk_level || 'LOW';
+        
+        selectedTags = entry.tags.map(t => t.name);
+        renderTags();
+        
+    } catch (error) {
+        console.error('Error loading entry:', error);
+        alert('Failed to load entry');
+    }
+}
+
+document.getElementById('researchForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        summary: document.getElementById('summary').value,
+        problem_statement: document.getElementById('problem_statement').value,
+        objectives: document.getElementById('objectives').value,
+        legal_basis: document.getElementById('legal_basis').value,
+        data_sources: document.getElementById('data_sources').value,
+        impact_assessment: document.getElementById('impact_assessment').value,
+        risk_level: document.getElementById('risk_level').value,
+        tags: selectedTags
+    };
+    
+    try {
+        const url = mode === 'edit' ? `/api/research-entries/${researchId}` : '/api/research-entries';
+        const method = mode === 'edit' ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert(`Research entry ${mode === 'edit' ? 'updated' : 'created'} successfully!`);
+            window.location.href = `/research/${data.data.id}`;
+        } else {
+            alert('Error: ' + (data.error || 'Failed to save entry'));
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to save entry');
+    }
+});
+
+// AI Assist Functions
+function showAIAssist() {
+    document.getElementById('aiModal').style.display = 'flex';
+}
+
+function closeAIModal() {
+    document.getElementById('aiModal').style.display = 'none';
+    document.getElementById('aiResult').style.display = 'none';
+}
+
+async function generateProblemStatement() {
+    const topic = document.getElementById('aiTopic').value.trim();
+    const context = document.getElementById('aiContext').value.trim();
+    
+    if (!topic) {
+        alert('Please enter a topic');
+        return;
+    }
+    
+    const button = event.target;
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-hourglass-split mr-2"></i> Generating...';
+    
+    try {
+        const response = await fetch('/api/ai/draft-problem-statement', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic, context })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        document.getElementById('aiResultText').textContent = data.problem_statement;
+        document.getElementById('aiResult').style.display = 'block';
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to generate problem statement');
+    } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="bi bi-magic mr-2"></i> Generate Problem Statement';
+    }
+}
+
+function useProblemStatement() {
+    const text = document.getElementById('aiResultText').textContent;
+    document.getElementById('problem_statement').value = text;
+    closeAIModal();
+}
+
+async function suggestLegalBasis() {
+    const title = document.getElementById('title').value.trim();
+    const problemStatement = document.getElementById('problem_statement').value.trim();
+    
+    if (!title) {
+        alert('Please enter a title first');
+        return;
+    }
+    
+    const button = event.target;
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-hourglass-split"></i> Suggesting...';
+    
+    try {
+        const response = await fetch('/api/ai/suggest-legal-basis', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: title, problem_statement: problemStatement })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        const currentValue = document.getElementById('legal_basis').value;
+        const newValue = currentValue ? currentValue + '\n\n--- AI Suggestions ---\n' + data.suggestions : data.suggestions;
+        document.getElementById('legal_basis').value = newValue;
+        
+        alert('Legal basis suggestions added!');
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to suggest legal basis');
+    } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="bi bi-lightbulb mr-1"></i> Suggest';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadTags();
+    await loadEntry();
+});
+</script>
+{% endblock %}
